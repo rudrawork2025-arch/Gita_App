@@ -1,0 +1,1582 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(fontFamily: 'Serif'),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// DATA: 20 chapters × 3 languages × 4 verses
+// ─────────────────────────────────────────────
+
+const List<Map<String, dynamic>> chapterData = [
+  // ── Chapter 1 ──
+  {
+    "titleHindi": "पहला प्रकरण",
+    "subtitleEnglish": "Chapter 1",
+    "subtitleHindi": "पहला प्रकरण",
+    "subtitleSanskrit": "पहला प्रकरण",
+    "english": [
+      "- Sholak 1",
+      "- Janaka",
+      "How is knowledge to be acquired? How is liberation to be attained? And how is dispassion to be reached? Tell me this sir.",
+      "- Sholak 2",
+      "- Ashtavakra",
+      "If you are seeking liberation, my son, shun the objects of the senses like poison. Practise tolerance, sincerity, compassion, contentment and truthfulness like nectar.",
+      "- Sholak 3",
+      "You do not consist of the elements - earth, water, fire, air or even ether. To be liberated, know yourself as consisting of consciousness, the witness of these.",
+      "- Sholak 4",
+      "If only you will remain resting in consciousness, seeing yourself as distinct from the body, then even now you will become happy, peaceful and free from bonds.",
+      "- Sholak 5",
+      "You do not belong to the brahmin or any other caste, you are not at any stage, nor are you anything that the eye can see. You are unattached and formless, the witness of everything - so be happy.",
+      "- Sholak 6",
+      "Righteousness and unrighteousness, pleasure and pain are purely of the mind and are no concern of yours. You are neither the doer nor the reaper of the consequences, so you are always free.",
+      "- Sholak 7",
+      "You are the one witness of everything, and are always completely free. The cause of your bondage is that you see the witness as something other than this.",
+      "- Sholak 8",
+      "Since you have been bitten by the black snake, the opinion about yourself that 'I am the doer', drink the antidote of faith in the fact that 'I am not the doer', and be happy.",
+      "- Sholak 9",
+      "Burn down the forest of ignorance with the fire of the understanding that 'I am the one pure awareness', and be happy and free from distress.",
+      "- Sholak 10",
+      "That in which all this appears - imagined like the snake in a rope, that joy, supreme joy and awareness is what you are, so be happy.",
+      "- Sholak 11",
+      "If one thinks of oneself as free, one is free, and if one thinks of oneself as bound, one is bound. Here this saying is true, 'Thinking makes it so'",
+      "- Sholak 12",
+      "Your real nature is as the one perfect, free, and actionless consciousness, the all-pervading witness - unattached to anything, desireless and at peace. It is from illusion that you seem to be involved in samsara.",
+      "- Sholak 13",
+      "Meditate on yourself as motionless awareness, free from any dualism, giving up the mistaken idea that you are just a derivative consciousness, or anything external or internal.",
+      "- Sholak 14",
+      "You have long been trapped in the snare of identification with the body. Sever it with the knife of knowledge that 'I am awareness', and be happy, my son",
+      "- Sholak 15",
+      "You are really unbound and actionless, self-illuminating and spotless already. The cause of your bondage is that you are still resorting to stilling the mind.",
+      "- Sholak 16",
+      "All of this is really filled by you and strung out in you, for what you consist of is pure awareness - so don't be small minded.",
+      "- Sholak 17",
+      "You are unconditioned and changeless, formless and immovable, unfathomable awareness and unperturbable, so hold to nothing but consciousness.",
+      "- Sholak 18",
+      "Recognise that the apparent is unreal, while the unmanifest is abiding. Through this initiation into truth you will escape falling into unreality again.",
+      "- Sholak 19",
+      "Just as a mirror exists everywhere both within and apart from its reflected images, so the Supreme Lord exists everywhere within and apart from this body.",
+      "- Sholak 20",
+      "Just as one and the same all-pervading space exists within and without a jar, so the eternal, everlasting God exists in the totality of things.",
+      "(Thus the first chapter of the glorious Ashtavakra Gita ends.)",
+      "卐"
+    ],
+    "hindi": [
+      "मन ही बंधन का कारण है।",
+      "मन से मुक्त होकर मोक्ष मिलता है।",
+      "इच्छा और द्वेष आत्मा को बांधते हैं।",
+      "इन्हें छोड़ो और शांति में रहो।",
+    ],
+    "sanskrit": [
+      "- मूलम् १",
+      "जनक उवाच ।",
+      "कथं ज्ञानमवाप्नोति कथं मुक्तिर्भविष्यति ।",
+      "वैराग्यं च कथं प्राप्तमेतद्ब्रूहि मम प्रभो ॥",
+      "- मूलम् २",
+      "अष्टावक्र उवाच ।",
+      "मुक्तिमिच्छसि चेतात् विषयान् विषवत् त्यज ।",
+      "क्षमार्जवदया तोष सत्यम् पीयूषवत् भज ॥",
+      "- मूलम् ३",
+      "न पृथिवी न जले नाग्निनं वायुध्यं न वा भवान् ।",
+      "एषां साक्षिणमात्मानं चिद्रूपं विद्धि मुक्तये ॥३॥",
+      "- मूलम् ४",
+      "यदि देहं पृथक्कृत्य चिति विश्राम्य तिष्ठसि ।",
+      "अधुनैव सुखी शान्तः बन्धमुक्तो भविष्यसि ॥४॥",
+      "- मूलम् ५",
+      "न त्वं विप्रादिको वर्णो नाश्रमी नाक्षगोचरः ।",
+      "असङ्गोऽसि निराकारो विश्वसाक्षी सुखी भव ॥५॥",
+      "- मूलम् ६",
+      "धर्माधर्मौ सुखं दुःखं मानसानि न ते विभो ।",
+      "न कर्ताऽसि न भोक्ताऽसिमुक्त एवासि सर्वदा ॥६॥",
+      "- मूलम् ७",
+      "एको द्रष्टाऽसि सर्वस्य मुक्तप्रायोऽसि सर्वदा ।",
+      "अयमेव हि ते बन्धो द्रष्टारं पश्यसीतरम् ॥७॥",
+      "- मूलम् ८",
+      "अहं कर्तेत्यहंमानमहाकृष्णाहिदंशितः ।",
+      "नाहं कर्तेति विश्वासामृतं पीत्वा सुखी भव ॥८॥",
+      "- मूलम् ९",
+      "एको विशुद्धबोधोऽहमिति निश्चयवह्निना ।",
+      "प्रज्वाल्याज्ञानगहनं वीतशोकः सुखी भव ॥९॥",
+      "- मूलम् १०",
+      "यत्र विश्वमिदं भाति कल्पितं रज्जुसर्पवत् ।",
+      "आनन्दपरमानन्दः स बोधस्त्वं सुखं चर ॥१०॥",
+      "- मूलम् ११",
+      "मुक्ताभिमानी मुक्तो हि बद्धो बद्धाभिमान्यपि ।",
+      "किवदन्तीयं सत्येयं या मतिः सा गतिर्भवेत् ॥११॥",
+      "- मूलम् १२",
+      "आत्मा साक्षी विभुः पूर्ण एको मुक्तश्चद्वयक्रियः ।",
+      "असङ्गो निःस्पृहःशान्तो भ्रमात्संसारवानिव ॥१२॥",
+      "- मूलम् १३",
+      "कूटस्थं बोधमद्वैतमात्मानं परिभावय ।",
+      "आभासोऽहं भ्रमं मुक्त्वा भावं बाह्यमथान्तरम् ॥ १३ ॥",
+      "- मूलम् १४",
+      "देहाभिमानपाशेन चिरं बद्धोऽसि पुत्रक ।",
+      "बोधोऽहं ज्ञानखड्गेन तन्निष्कृत्य सुखीभव ॥१४॥",
+      "- मूलम् १५",
+      "निःसंगो निष्क्रियोऽसि त्वं स्वप्रकाशो निरञ्जनः ।",
+      "अयमेव हि ते बन्धः समाधिमनुतिष्ठसि ॥ १५ ॥",
+      "- मूलम् १६",
+      "त्वया व्याप्तमिदं विश्वं त्वयि प्रोतं यथार्थतः ।",
+      "शुद्धबुद्धस्वरूपस्त्वं मागमः क्षुद्रचित्तताम् ॥ १६ ॥",
+      "- मूलम् १७",
+      "निरपेक्षो निर्विकारो निर्भरः शीतलाशयः ।",
+      "अगाधबुद्धिरक्षुब्धो भव चिन्मात्रवासनः ॥ १७ ॥",
+      "- मूलम् १८",
+      "साकारमनृतं विद्धि निराकारं तु निश्चलम् ।",
+      "एतत्तत्त्वोपदेशेन न पुनर्भवसम्भवः ॥ १८ ॥",
+      "- मूलम् १९",
+      "यथैवादर्शमध्यस्थे रूपेन्तः परितस्तु सः ।",
+      "तथैवास्मिञ्छरीरेऽन्तः परितः परमेश्वरः ॥ १९ ॥",
+      "- मूलम् २०",
+      "एकं सर्वगतं व्योम बहिरन्तर्यथा घटे ।",
+      "नित्यं निरन्तरं ब्रह्म सर्वभूतगणे तथा ॥ २० ॥",
+      "( इति श्री अष्टावक्रगीतायां प्रथमं प्रकरणं समाप्तम् । )",
+      "卐"
+    ],
+  },
+  // ── Chapter 2 ──
+  {
+    "titleHindi": "दूसरा प्रकरण",
+    "subtitleEnglish": "Chapter 2",
+    "subtitleHindi": "दूसरा प्रकरण",
+    "subtitleSanskrit": "दूसरा प्रकरण",
+    "english": [
+      "The mind is the cause of bondage.",
+      "Freed from mind, one is liberated.",
+      "Desire and aversion bind the soul.",
+      "Drop them and abide in peace.",
+    ],
+    "hindi": [
+      "मन ही बंधन का कारण है।",
+      "मन से मुक्त होकर मोक्ष मिलता है।",
+      "इच्छा और द्वेष आत्मा को बांधते हैं।",
+      "इन्हें छोड़ो और शांति में रहो।",
+    ],
+    "sanskrit": [
+      "- मूलम् १",
+      "अहो निरञ्जनः शान्तो बोधोऽहं प्रकृतेः परः ।",
+      "एतावन्तमहं कालं मोहेनैव विडम्बितः ॥",
+      "- मूलम् २",
+      "यथा प्रकाशयाम्येको देहमेनं तथा जगत् ।",
+      "अतो मम जगत्सर्वमथवा न च किंचन ॥",
+      "- मूलम् ३",
+      "सशरीरमहो विश्वं परित्यज्य मयाऽधुना ।",
+      "कुतश्चित्कौशलादेव परमात्मा विलोक्यते ॥",
+      "- मूलम् ४",
+      "यथा न तोयतो भिन्नास्तरङ्गाः फेनबुद्बुदाः ।",
+      "आत्मनो न तथा भिन्नं विश्वमात्मविनिर्गतम् ॥",
+      "- मूलम् ५",
+      "तन्तुमात्रो भवेदेव पटो यद्वद्विचारतः ।",
+      "आत्मतन्मात्रमेवेदं तद्वद्विश्वं विचारितम् ॥",
+      "- मूलम् ६",
+      "यथैवेक्षुरसे क्लृप्ता तेन व्याप्तैव शर्करा ।",
+      "तथा विश्वं मयि क्लृप्तं मया व्याप्तं निरन्तरम् ॥",
+      "- मूलम् ७",
+      "आत्माऽज्ञानाज्जगद्भाति आत्मज्ञानान्नभासते ।",
+      "रज्ज्वज्ञानादहिर्भाति तज्ज्ञानाद्भासते न हि ॥",
+      "- मूलम् ८",
+      "प्रकाशो मे निजं रूपं नातिरिक्तोऽस्म्यहं ततः ।",
+      "यदा प्रकाशते विश्वं तदाऽहं भास एव हि ॥",
+      "- मूलम् ९",
+      "अहो विकल्पितं विश्वमज्ञानान्मयि भासते ।",
+      "रूप्यं शुक्तौ फणी रज्जौ वारि सूर्यकरे यथा ॥",
+      "- मूलम् १०",
+      "मत्तो विनिर्गतं विश्वं मय्येव लयमेष्यति ।",
+      "मृदि कुम्भोजले वीचिः कनके कटकं यथा ॥",
+      "- मूलम् ११",
+      "अहो अहं नमो मह्यं विनाशी यस्य नास्ति मे ।",
+      "ब्रह्मादिस्तम्बपर्यन्तं जगन्नाशेऽपि तिष्ठतः ॥",
+      "- मूलम् १२",
+      "अहो अहं नमो मह्यमेकोऽहं देहवानपि ।",
+      "क्वचिन्नगन्ता नागन्ता व्याप्य विश्वमवस्थितः ॥",
+      "- मूलम् १३",
+      "अहो अहं नमो मह्यं दक्षो नास्तीह मत्समः ।",
+      "असंस्पृश्य शरीरेण येन विश्वं चिरं धृतम् ॥",
+      "- मूलम् १४",
+      "अहो अहं नमो मह्यं यस्य मे नास्ति किञ्चन ।",
+      "अथवा यस्य मे सर्वं यद्वाङ्मनसगोचरम् ॥",
+      "- मूलम् १५",
+      "ज्ञानं ज्ञेयं तथा ज्ञाता त्रितयं नास्ति वास्तवम् ।",
+      "अज्ञानाद्भाति यत्रेदं सोऽहमस्मि निरञ्जनः ॥",
+      "- मूलम् १६",
+      "द्वैतमूलमहो दुःखं नान्यत्तस्यास्ति भेषजम् ।",
+      "दृश्यमेतन्मृषा सर्वमेकोऽहं चिद्रसोऽमलः ॥",
+      "- मूलम् १७",
+      "बोधमात्रोऽहमज्ञानादुपाधिः कल्पितो मया ।",
+      "एवं विमृशतो नित्यं निर्विकल्पे स्थितिर्मम ॥",
+      "- मूलम् १८",
+      "अहो मयि स्थितं विश्वं वस्तुतो न मयि स्थितम् ।",
+      "न मे बन्धोऽस्तिमोक्षो वा भ्रान्तिः शान्तानिराश्रया ॥",
+      "- मूलम् १९",
+      "सशरीरमिदं विश्वं न किञ्चिदिति निश्चितम् ।",
+      "शुद्धचिन्मात्रआत्मा च तत्कस्मिन्कल्पनाऽधुना ॥",
+      "- मूलम् २०",
+      "शरीरं स्वर्गनरकौ बन्धमोक्षौ भयं तथा ।",
+      "कल्पनामात्रमेवैतत्किंमे कार्यं चिदात्मनः ॥",
+      "747474747474747"
+    ],
+  },
+  // ── Chapter 3 ──
+  {
+    "titleHindi": "अध्याय 3",
+    "subtitleEnglish": "Wisdom and Liberation",
+    "subtitleHindi": "ज्ञान और मोक्ष",
+    "subtitleSanskrit": "ज्ञानमोक्षः",
+    "english": [
+      "Wisdom arises when the self is known.",
+      "The wise one fears nothing at all.",
+      "Liberation is not a place to reach.",
+      "It is the recognition of what you are.",
+    ],
+    "hindi": [
+      "ज्ञान तब उठता है जब आत्मा जानी जाती है।",
+      "ज्ञानी किसी से नहीं डरता।",
+      "मोक्ष कोई स्थान नहीं है।",
+      "यह वही पहचान है जो तुम हो।",
+    ],
+    "sanskrit": [
+      "ज्ञानं उदेति यदा आत्मा ज्ञायते।",
+      "ज्ञानी न किञ्चिद् बिभेति।",
+      "मोक्षः न कोऽपि देशः।",
+      "तत् यत् त्वमसि तस्य बोधः।",
+    ],
+  },
+  // ── Chapter 4 ──
+  {
+    "titleHindi": "अध्याय 4",
+    "subtitleEnglish": "The Seer and the Seen",
+    "subtitleHindi": "द्रष्टा और दृश्य",
+    "subtitleSanskrit": "द्रष्टृदृश्यम्",
+    "english": [
+      "The seer is ever unchanging.",
+      "The seen is always passing away.",
+      "Identify with the seer, not the seen.",
+      "Rest as the eternal witness.",
+    ],
+    "hindi": [
+      "द्रष्टा सदा अपरिवर्तनशील है।",
+      "दृश्य सदा बदलता रहता है।",
+      "दृश्य से नहीं, द्रष्टा से तादात्म्य करो।",
+      "नित्य साक्षी के रूप में विश्राम करो।",
+    ],
+    "sanskrit": [
+      "द्रष्टा नित्यं अपरिणामी।",
+      "दृश्यं सदा परिवर्तते।",
+      "दृश्येन नहि, द्रष्ट्रा तादात्म्यं कुरु।",
+      "नित्यसाक्षिणि विश्रम।",
+    ],
+  },
+  // ── Chapter 5 ──
+  {
+    "titleHindi": "अध्याय 5",
+    "subtitleEnglish": "The Illusion of the World",
+    "subtitleHindi": "जगत का भ्रम",
+    "subtitleSanskrit": "जगन्मायाम्",
+    "english": [
+      "The world appears like a dream.",
+      "On waking, it ceases to be real.",
+      "Know the world as pure appearance.",
+      "The Self alone is truly real.",
+    ],
+    "hindi": [
+      "जगत एक स्वप्न की तरह प्रतीत होता है।",
+      "जागने पर वह सत्य नहीं रहता।",
+      "जगत को शुद्ध आभास जानो।",
+      "केवल आत्मा ही सत्य है।",
+    ],
+    "sanskrit": [
+      "जगत् स्वप्नवत् भाति।",
+      "जागरणे तत् न सत्यम्।",
+      "जगत् शुद्धाभासं विद्धि।",
+      "आत्मैव परमार्थसत्यः।",
+    ],
+  },
+  // ── Chapter 6 ──
+  {
+    "titleHindi": "अध्याय 6",
+    "subtitleEnglish": "Dissolution of the Ego",
+    "subtitleHindi": "अहंकार का विलय",
+    "subtitleSanskrit": "अहंकारविलयः",
+    "english": [
+      "The ego is the root of suffering.",
+      "When the ego dissolves, bliss remains.",
+      "There is no doer, no deed.",
+      "Only the Self, infinite and free.",
+    ],
+    "hindi": [
+      "अहंकार ही दुःख की जड़ है।",
+      "जब अहंकार विलीन होता है, आनंद रहता है।",
+      "कोई कर्ता नहीं, कोई कर्म नहीं।",
+      "केवल आत्मा, अनंत और मुक्त।",
+    ],
+    "sanskrit": [
+      "अहंकारः दुःखस्य मूलम्।",
+      "अहंकारे विलीने आनन्दः शिष्यते।",
+      "न कर्ता अस्ति, न कर्म।",
+      "आत्मैव, अनन्तः मुक्तः च।",
+    ],
+  },
+  // ── Chapter 7 ──
+  {
+    "titleHindi": "अध्याय 7",
+    "subtitleEnglish": "The Infinite Awareness",
+    "subtitleHindi": "अनंत चेतना",
+    "subtitleSanskrit": "अनन्तचैतन्यम्",
+    "english": [
+      "Awareness has no beginning or end.",
+      "It pervades all space and time.",
+      "Nothing exists apart from it.",
+      "You are that boundless awareness.",
+    ],
+    "hindi": [
+      "चेतना का न आदि है न अंत।",
+      "वह सभी देश और काल में व्याप्त है।",
+      "उससे अलग कुछ भी नहीं है।",
+      "तुम वही असीमित चेतना हो।",
+    ],
+    "sanskrit": [
+      "चैतन्यस्य न आदिः न अन्तः।",
+      "तत् सर्वदेशकालं व्याप्नोति।",
+      "तस्मात् पृथक् किञ्चिद् न अस्ति।",
+      "त्वं तद् अनन्तचैतन्यम्।",
+    ],
+  },
+  // ── Chapter 8 ──
+  {
+    "titleHindi": "अध्याय 8",
+    "subtitleEnglish": "Bondage and Freedom",
+    "subtitleHindi": "बंधन और स्वतंत्रता",
+    "subtitleSanskrit": "बन्धमोक्षौ",
+    "english": [
+      "Bondage is belief in separation.",
+      "Freedom is knowing you are whole.",
+      "There is no chain that truly binds.",
+      "Wake up to your natural freedom.",
+    ],
+    "hindi": [
+      "बंधन अलगाव में विश्वास है।",
+      "मुक्ति यह जानना है कि तुम पूर्ण हो।",
+      "कोई भी श्रृंखला सच में नहीं बांधती।",
+      "अपनी स्वाभाविक स्वतंत्रता में जागो।",
+    ],
+    "sanskrit": [
+      "बन्धः पृथक्त्वविश्वासः।",
+      "मोक्षः स्वस्य पूर्णताबोधः।",
+      "न किञ्चिद् शृङ्खलं सत्यं बध्नाति।",
+      "स्वाभाविकस्वातन्त्र्ये जागृहि।",
+    ],
+  },
+  // ── Chapter 9 ──
+  {
+    "titleHindi": "अध्याय 9",
+    "subtitleEnglish": "Detachment from Objects",
+    "subtitleHindi": "वस्तुओं से वैराग्य",
+    "subtitleSanskrit": "विषयवैराग्यम्",
+    "english": [
+      "Objects of the world come and go.",
+      "Clinging to them causes only pain.",
+      "Let things arise and let them pass.",
+      "Remain as the still, silent witness.",
+    ],
+    "hindi": [
+      "संसार की वस्तुएं आती और जाती हैं।",
+      "उनसे चिपकने से केवल दर्द होता है।",
+      "चीजों को उठने और जाने दो।",
+      "शांत, मौन साक्षी के रूप में रहो।",
+    ],
+    "sanskrit": [
+      "जगद्विषयाः आयान्ति गच्छन्ति च।",
+      "तेषु आसक्तिः दुःखमेव ददाति।",
+      "वस्तूनि उदेतुं यातुं च अनुज्ञाय।",
+      "शान्तः मौनसाक्षी तिष्ठ।",
+    ],
+  },
+  // ── Chapter 10 ──
+  {
+    "titleHindi": "अध्याय 10",
+    "subtitleEnglish": "Renunciation of Desires",
+    "subtitleHindi": "इच्छाओं का त्याग",
+    "subtitleSanskrit": "वासनात्यागः",
+    "english": [
+      "Desires multiply the restless mind.",
+      "Renounce desire and find stillness.",
+      "Not by action, but by understanding.",
+      "The desireless sage is ever content.",
+    ],
+    "hindi": [
+      "इच्छाएं बेचैन मन को बढ़ाती हैं।",
+      "इच्छा का त्याग करो और शांति पाओ।",
+      "क्रिया से नहीं, समझ से।",
+      "निष्काम संत सदा संतुष्ट रहता है।",
+    ],
+    "sanskrit": [
+      "वासनाः चञ्चलं मनः वर्धयन्ति।",
+      "वासनां त्यज स्थैर्यं लभ।",
+      "क्रियया नहि, बोधेन।",
+      "निर्वासनः मुनिः सदा तुष्टः।",
+    ],
+  },
+  // ── Chapter 11 ──
+  {
+    "titleHindi": "अध्याय 11",
+    "subtitleEnglish": "The Steadfast Sage",
+    "subtitleHindi": "स्थिरचित्त मुनि",
+    "subtitleSanskrit": "स्थितप्रज्ञः",
+    "english": [
+      "The sage is unmoved by praise or blame.",
+      "Neither joy nor grief disturbs him.",
+      "He lives as pure, open awareness.",
+      "Established in the Self, always calm.",
+    ],
+    "hindi": [
+      "मुनि प्रशंसा या निंदा से विचलित नहीं होता।",
+      "न खुशी, न दुःख उसे व्याकुल करता है।",
+      "वह शुद्ध, खुली चेतना के रूप में जीता है।",
+      "आत्मा में स्थित, सदा शांत।",
+    ],
+    "sanskrit": [
+      "मुनिः स्तुतिनिन्दाभ्यां न विचाल्यते।",
+      "न हर्षः न शोकः तं क्षोभयति।",
+      "शुद्धचैतन्यरूपेण जीवति।",
+      "आत्मनि स्थितः सदा शान्तः।",
+    ],
+  },
+  // ── Chapter 12 ──
+  {
+    "titleHindi": "अध्याय 12",
+    "subtitleEnglish": "Abiding in the Self",
+    "subtitleHindi": "आत्मा में स्थित रहना",
+    "subtitleSanskrit": "आत्मनिष्ठा",
+    "english": [
+      "Abide in the Self without effort.",
+      "No practice is needed, you are already free.",
+      "Drop all seeking and simply be.",
+      "The Self shines by its own light.",
+    ],
+    "hindi": [
+      "बिना प्रयास के आत्मा में रहो।",
+      "कोई साधना नहीं चाहिए, तुम पहले से मुक्त हो।",
+      "सारी खोज छोड़ो और बस रहो।",
+      "आत्मा अपने ही प्रकाश से चमकती है।",
+    ],
+    "sanskrit": [
+      "निष्प्रयत्नेन आत्मनि विश्रम।",
+      "न साधनं आवश्यकम्, त्वं पूर्वमेव मुक्तः।",
+      "सर्वान्वेषणं त्यक्त्वा केवलं भव।",
+      "आत्मा स्वप्रकाशेन दीप्यते।",
+    ],
+  },
+  // ── Chapter 13 ──
+  {
+    "titleHindi": "अध्याय 13",
+    "subtitleEnglish": "The Nature of Bliss",
+    "subtitleHindi": "आनंद का स्वरूप",
+    "subtitleSanskrit": "आनन्दस्वरूपम्",
+    "english": [
+      "Bliss is not found in objects.",
+      "It is the nature of the Self itself.",
+      "When desires cease, bliss shines forth.",
+      "You are the source of all happiness.",
+    ],
+    "hindi": [
+      "आनंद वस्तुओं में नहीं मिलता।",
+      "यह स्वयं आत्मा का स्वभाव है।",
+      "जब इच्छाएं रुकती हैं, आनंद प्रकाशित होता है।",
+      "तुम सभी सुख के स्रोत हो।",
+    ],
+    "sanskrit": [
+      "आनन्दः विषयेषु न लभ्यते।",
+      "तत् आत्मनः स्वभावः एव।",
+      "वासनासु निवृत्तासु आनन्दः प्रकाशते।",
+      "त्वं सर्वसुखस्य स्रोतः।",
+    ],
+  },
+  // ── Chapter 14 ──
+  {
+    "titleHindi": "अध्याय 14",
+    "subtitleEnglish": "Beyond Action",
+    "subtitleHindi": "कर्म से परे",
+    "subtitleSanskrit": "कर्मातीतम्",
+    "english": [
+      "Action happens, but you are not the doer.",
+      "The body moves, the Self is still.",
+      "All activity is like clouds in the sky.",
+      "You are the sky, untouched and free.",
+    ],
+    "hindi": [
+      "कर्म होता है, पर तुम कर्ता नहीं हो।",
+      "शरीर चलता है, आत्मा स्थिर है।",
+      "सारी गतिविधि आकाश में बादलों जैसी है।",
+      "तुम आकाश हो, अस्पर्शित और मुक्त।",
+    ],
+    "sanskrit": [
+      "कर्म भवति, किन्तु त्वं कर्ता न।",
+      "देहः चलति, आत्मा स्थिरः।",
+      "सर्वं व्यापारं गगने मेघवत्।",
+      "त्वं गगनम्, अस्पृष्टं मुक्तं च।",
+    ],
+  },
+  // ── Chapter 15 ──
+  {
+    "titleHindi": "अध्याय 15",
+    "subtitleEnglish": "The Supreme Truth",
+    "subtitleHindi": "परम सत्य",
+    "subtitleSanskrit": "परमसत्यम्",
+    "english": [
+      "The supreme truth is beyond all words.",
+      "It cannot be taught, only pointed to.",
+      "Silence speaks louder than scriptures.",
+      "Be still and know that you are That.",
+    ],
+    "hindi": [
+      "परम सत्य सभी शब्दों से परे है।",
+      "इसे सिखाया नहीं जा सकता, केवल इशारा किया जा सकता है।",
+      "मौन शास्त्रों से अधिक बोलता है।",
+      "शांत रहो और जानो कि तुम वही हो।",
+    ],
+    "sanskrit": [
+      "परमसत्यं सर्ववाचः अतीतम्।",
+      "न उपदेष्टुं शक्यते, केवलं संकेतयितुम्।",
+      "मौनं शास्त्रेभ्यः अधिकं वदति।",
+      "शान्तः भव, जानीहि त्वं तत् असि।",
+    ],
+  },
+  // ── Chapter 16 ──
+  {
+    "titleHindi": "अध्याय 16",
+    "subtitleEnglish": "The Ocean of Being",
+    "subtitleHindi": "सत्ता का सागर",
+    "subtitleSanskrit": "सत्तासागरः",
+    "english": [
+      "All creation rises from the Self.",
+      "Like waves arising from the ocean.",
+      "The waves are not apart from water.",
+      "The world is not apart from you.",
+    ],
+    "hindi": [
+      "सारी सृष्टि आत्मा से उठती है।",
+      "जैसे समुद्र से लहरें उठती हैं।",
+      "लहरें पानी से अलग नहीं हैं।",
+      "जगत तुमसे अलग नहीं है।",
+    ],
+    "sanskrit": [
+      "सर्वसृष्टिः आत्मनः उदेति।",
+      "यथा सागरात् तरङ्गाः।",
+      "तरङ्गाः जलात् पृथक् न सन्ति।",
+      "जगत् त्वत्तः पृथक् न अस्ति।",
+    ],
+  },
+  // ── Chapter 17 ──
+  {
+    "titleHindi": "अध्याय 17",
+    "subtitleEnglish": "Pure Existence",
+    "subtitleHindi": "शुद्ध अस्तित्व",
+    "subtitleSanskrit": "शुद्धसत्ता",
+    "english": [
+      "Pure existence just is, without qualities.",
+      "It needs no support to exist.",
+      "Birth and death are appearances only.",
+      "The Self was never born, never dies.",
+    ],
+    "hindi": [
+      "शुद्ध अस्तित्व बस है, बिना गुणों के।",
+      "उसे अस्तित्व के लिए किसी आधार की जरूरत नहीं।",
+      "जन्म और मृत्यु केवल आभास हैं।",
+      "आत्मा कभी पैदा नहीं हुई, कभी मरती नहीं।",
+    ],
+    "sanskrit": [
+      "शुद्धसत्ता केवलं अस्ति, निर्गुणा।",
+      "तस्याः अस्तित्वाय न किञ्चिद् आधारः।",
+      "जन्ममृत्यू आभासमात्रे।",
+      "आत्मा न जातः न मृतः कदापि।",
+    ],
+  },
+  // ── Chapter 18 ──
+  {
+    "titleHindi": "अध्याय 18",
+    "subtitleEnglish": "The Liberated One",
+    "subtitleHindi": "जीवन्मुक्त",
+    "subtitleSanskrit": "जीवन्मुक्तः",
+    "english": [
+      "The liberated one lives free in the world.",
+      "Acting without attachment or fear.",
+      "Neither craving pleasure nor avoiding pain.",
+      "Like the sun, shining equally on all.",
+    ],
+    "hindi": [
+      "जीवन्मुक्त संसार में स्वतंत्र जीता है।",
+      "आसक्ति या भय के बिना कार्य करता है।",
+      "न सुख की चाहत, न दुःख से बचाव।",
+      "सूर्य की तरह, सब पर समान रूप से चमकता है।",
+    ],
+    "sanskrit": [
+      "जीवन्मुक्तः जगति मुक्तः जीवति।",
+      "असक्तः निर्भयः च कर्म करोति।",
+      "न सुखं वाञ्छति, न दुःखं परिहरति।",
+      "सूर्यवत् सर्वत्र समानं दीप्यते।",
+    ],
+  },
+  // ── Chapter 19 ──
+  {
+    "titleHindi": "अध्याय 19",
+    "subtitleEnglish": "Rest in Awareness",
+    "subtitleHindi": "चेतना में विश्राम",
+    "subtitleSanskrit": "चैतन्ये विश्रामः",
+    "english": [
+      "Rest deeply in pure awareness.",
+      "No effort is required to be what you are.",
+      "All seeking is already the Self seeking itself.",
+      "Come home, you never truly left.",
+    ],
+    "hindi": [
+      "शुद्ध चेतना में गहराई से विश्राम करो।",
+      "जो तुम हो उसके लिए कोई प्रयास नहीं चाहिए।",
+      "सारी खोज पहले से ही स्वयं को खोजना है।",
+      "घर आओ, तुमने कभी सच में छोड़ा नहीं।",
+    ],
+    "sanskrit": [
+      "शुद्धचैतन्ये गभीरं विश्रम।",
+      "यत् त्वमसि तस्मै न प्रयत्नः आवश्यकः।",
+      "सर्वान्वेषणं पूर्वमेव स्वस्य अन्वेषणम्।",
+      "गृहं आगच्छ, त्वं न कदापि सत्यतः अत्यागीः।",
+    ],
+  },
+  // ── Chapter 20 ──
+  {
+    "titleHindi": "अध्याय 20",
+    "subtitleEnglish": "The Final Teaching",
+    "subtitleHindi": "अंतिम शिक्षा",
+    "subtitleSanskrit": "अन्तिमोपदेशः",
+    "english": [
+      "There is nothing to attain, you are complete.",
+      "There is nothing to renounce, you are free.",
+      "The teacher and student are one Self.",
+      "Silence is the final and highest teaching.",
+    ],
+    "hindi": [
+      "पाने के लिए कुछ नहीं है, तुम पूर्ण हो।",
+      "त्यागने के लिए कुछ नहीं है, तुम मुक्त हो।",
+      "गुरु और शिष्य एक ही आत्मा हैं।",
+      "मौन ही अंतिम और सर्वोच्च शिक्षा है।",
+    ],
+    "sanskrit": [
+      "न किञ्चिद् प्राप्तव्यम्, त्वं पूर्णः।",
+      "न किञ्चिद् त्याज्यम्, त्वं मुक्तः।",
+      "गुरुशिष्यौ एकः एव आत्मा।",
+      "मौनमेव अन्तिमः परमः उपदेशः।",
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────
+// AUDIO FILE PATHS
+// ▶ Place your MP3s at:  assets/audio/Ch1Sanskrit.mp3
+//                        assets/audio/Ch1Hindi.mp3
+//                        assets/audio/Ch1English.mp3  etc.
+// ─────────────────────────────────────────────────────────────
+
+String _audioFilePath(int chapterIndex, String audioLanguage) {
+  final ch = chapterIndex + 1;
+  return "assets/audio/Ch${ch}${audioLanguage}.mp3";
+}
+
+// ─────────────────────────────────────────────────────────────
+// MANUAL TIMESTAMPS
+//
+// HOW IT WORKS:
+//   • Timestamps are always keyed by the AUDIO language
+//     (the language of the MP3 you are playing).
+//   • The index in the list = the verse index in that
+//     language's lyrics array.
+//   • Because all 3 language arrays have the SAME number
+//     of verses (they are translations of each other),
+//     the same index is used to highlight the correct
+//     verse in whatever DISPLAY language the user chose.
+//
+// EXAMPLE:
+//   Audio = Sanskrit  →  use chapterTimestamps[ch]["Sanskrit"]
+//   At 10.0 s  →  highlight verse index 2  →  Sanskrit verse 2
+//                                             = English verse 2
+//                                             = Hindi verse 2
+//   So whichever display language is active, verse 2 lights up.
+//
+// HOW TO SET YOUR OWN TIMES:
+//   1. Play the audio file.
+//   2. Note the second at which each new verse/line starts.
+//   3. Put those seconds in order in the list below.
+//   4. The list length must equal the number of verses in
+//      that chapter's array for that language.
+// ─────────────────────────────────────────────────────────────
+
+const Map<int, Map<String, List<double>>> chapterTimestamps = {
+  // ── Chapter 1 (index 0) ──────────────────────────────────
+  // Sanskrit has 57 lines, English 23 lines, Hindi 4 lines.
+  // Fill in your real times; these are placeholders.
+  0: {
+    "Sanskrit": [
+      1.0, 2.0, 4.0, 9.0, 14.0, 15.0, 16.0, 20.0, 24.0, 26.0,
+      34.0, 36.0, 40.0, 44.0, 46.0, 49.0, 54.0, 55.0, 59.0,
+      63.0, 65.0, 69.0, 73.0, 74.0, 77.0, 82.0, 83.0,
+      86.0, 90.0, 91.0, 95.0, 100.0, 101.0, 105.0, 110.0,
+      111.0, 116.0, 120.0, 122.0, 126.0, 131.0, 132.0, 136.0,
+      141.0, 142.0, 145.0, 149.0, 151.0, 155.0, 159.0, 161.0, 164.0,
+      169.0, 170.0, 174.0, 177.0, 179.0, 183.0, 187.0, 188.0,
+      193.0, 197.0,
+    ],
+    "English": [
+      0.0, 2.5, 5.0, 12.0, 18.0, 21.0, 30.0, 38.0, 44.0, 52.0,
+      60.0, 68.0, 76.0, 84.0, 92.0, 100.0, 108.0, 116.0, 124.0,
+      132.0, 140.0, 148.0, 156.0,
+    ],
+    "Hindi": [0.0, 8.0, 16.0, 24.0],
+  },
+  // ── Chapters 2-19 (index 1-18) — all have 4 verses each ──
+  1:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  2:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  3:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  4:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  5:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  6:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  7:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  8:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  9:  {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  10: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  11: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  12: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  13: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  14: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  15: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  16: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  17: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  18: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+  19: {"Sanskrit": [0.0,8.0,16.0,24.0], "English": [0.0,8.0,16.0,24.0], "Hindi": [0.0,8.0,16.0,24.0]},
+};
+
+// ─────────────────────────────────────────────
+// HOME SCREEN
+// ─────────────────────────────────────────────
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int currentIndex = 0;
+  int lastReadChapter = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ashtavakra.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: Container(color: Colors.black.withOpacity(0.25)),
+          ),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Column(
+                children: [
+                  // ── Top Bar ──
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Icon(Icons.menu, color: Colors.white, size: 30),
+                      const Text(
+                        "Ashtavakra Gita",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.amber.shade300),
+                        ),
+                        child: Icon(Icons.person_outline,
+                            color: Colors.amber.shade300),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  // ── Continue Reading Card ──
+                  _glassCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: const [
+                                Icon(Icons.menu_book, color: Colors.white),
+                                SizedBox(width: 10),
+                                Text(
+                                  "Continue Reading",
+                                  style: TextStyle(
+                                      color: Colors.white, fontSize: 18),
+                                ),
+                              ],
+                            ),
+                            Text("See All",
+                                style: TextStyle(color: Colors.amber.shade300)),
+                          ],
+                        ),
+                        const SizedBox(height: 25),
+                        Text(
+                          "Chapter ${lastReadChapter + 1}",
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 34),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          chapterData[lastReadChapter]["subtitleEnglish"],
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 18),
+                        ),
+                        const SizedBox(height: 25),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: LinearProgressIndicator(
+                                  value: 0.6,
+                                  minHeight: 6,
+                                  backgroundColor: Colors.white24,
+                                  valueColor: AlwaysStoppedAnimation(
+                                      Colors.amber.shade300),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 15),
+                            const Text("60%",
+                                style: TextStyle(color: Colors.white70)),
+                            const SizedBox(width: 20),
+                            GestureDetector(
+                              onTap: () =>
+                                  _openReader(context, lastReadChapter),
+                              child: Container(
+                                padding: const EdgeInsets.all(18),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.amber.shade300,
+                                ),
+                                child: const Icon(Icons.play_arrow,
+                                    color: Colors.black),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Chapters",
+                      style: TextStyle(color: Colors.white, fontSize: 30),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: chapterData.length,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.35),
+                              width: 1,
+                            ),
+                          ),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 6),
+                            onTap: () {
+                              setState(() => lastReadChapter = index);
+                              _openReader(context, index);
+                            },
+                            leading: CircleAvatar(
+                              backgroundColor: Colors.amber.shade300,
+                              child: Text(
+                                "${index + 1}",
+                                style:
+                                const TextStyle(color: Colors.black),
+                              ),
+                            ),
+                            title: Text(
+                              chapterData[index]["titleHindi"],
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 20),
+                            ),
+                            subtitle: Text(
+                              chapterData[index]["subtitleEnglish"],
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 14),
+                            ),
+                            trailing: const Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.white70,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 100),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+
+      bottomNavigationBar: Container(
+        margin: const EdgeInsets.fromLTRB(15, 0, 15, 15),
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.55),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: Colors.white24),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _navItem(Icons.home, "Home", 0),
+            _navItem(Icons.menu_book, "Chapters", 1),
+            _navItem(Icons.chrome_reader_mode, "Read", 2),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openReader(BuildContext context, int index) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(chapterIndex: index),
+      ),
+    );
+  }
+
+  Widget _navItem(IconData icon, String label, int index) {
+    final bool active = currentIndex == index;
+    return GestureDetector(
+      onTap: () => setState(() => currentIndex = index),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon,
+              color: active ? Colors.amber.shade300 : Colors.white70,
+              size: 24),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: active ? Colors.amber.shade300 : Colors.white70,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glassCard({required Widget child}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.07),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white.withOpacity(0.25)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// READER SCREEN
+// ─────────────────────────────────────────────
+
+class ReaderScreen extends StatefulWidget {
+  final int chapterIndex;
+  const ReaderScreen({super.key, required this.chapterIndex});
+
+  @override
+  State<ReaderScreen> createState() => _ReaderScreenState();
+}
+
+class _ReaderScreenState extends State<ReaderScreen> {
+  // ── Display language (what the user reads) ──
+  String displayLanguage = "English";
+
+  // ── Audio language (which MP3 plays) ──
+  String audioLanguage = "Sanskrit";
+
+  // ── just_audio player ──
+  late final AudioPlayer _player;
+
+  // ── Currently highlighted verse index ──
+  int _highlightedIndex = 0;
+
+  // ── Scroll controller to auto-scroll to highlighted verse ──
+  final ScrollController _scrollController = ScrollController();
+
+  // ── Item keys for scroll-to ──
+  final List<GlobalKey> _verseKeys = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _player = AudioPlayer();
+    _player.positionStream.listen(_onPositionChanged);
+    _player.playerStateStream.listen((state) {
+      if (mounted) setState(() {});
+    });
+    _loadAudio();
+  }
+
+  // ── Load the correct MP3 based on audio language ──
+  Future<void> _loadAudio() async {
+    final path = _audioFilePath(widget.chapterIndex, audioLanguage);
+    try {
+      await _player.setAsset(path);
+    } catch (e) {
+      // Audio file not found — player stays idle; UI still works
+      debugPrint("Audio load error: $e  (path: $path)");
+    }
+  }
+
+  // ── Called on every position tick ──
+  void _onPositionChanged(Duration position) {
+    final secs = position.inMilliseconds / 1000.0;
+    final timestamps = chapterTimestamps[widget.chapterIndex]?[audioLanguage];
+    if (timestamps == null || timestamps.isEmpty) return;
+
+    // Find the last timestamp that is <= current position
+    int newIndex = 0;
+    for (int i = 0; i < timestamps.length; i++) {
+      if (secs >= timestamps[i]) newIndex = i;
+    }
+
+    if (newIndex != _highlightedIndex) {
+      setState(() => _highlightedIndex = newIndex);
+      _scrollToHighlighted(newIndex);
+    }
+  }
+
+  // ── Auto-scroll so highlighted verse is visible ──
+  void _scrollToHighlighted(int index) {
+    if (index < _verseKeys.length) {
+      final key = _verseKeys[index];
+      final ctx = key.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+          alignment: 0.3, // position it 30% from top
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  // ── Helpers ──
+  Map<String, dynamic> get chapter => chapterData[widget.chapterIndex];
+
+  List<String> get displayVerses {
+    if (displayLanguage == "Hindi") return List<String>.from(chapter["hindi"]);
+    if (displayLanguage == "Sanskrit") return List<String>.from(chapter["sanskrit"]);
+    return List<String>.from(chapter["english"]);
+  }
+
+  String get displayTitle {
+    if (displayLanguage == "English") return "Chapter ${widget.chapterIndex + 1}";
+    return chapter["titleHindi"];
+  }
+
+  String get displaySubtitle {
+    if (displayLanguage == "Hindi") return chapter["subtitleHindi"];
+    if (displayLanguage == "Sanskrit") return chapter["subtitleSanskrit"];
+    return chapter["subtitleEnglish"];
+  }
+
+  bool get isPlaying => _player.playing;
+
+  Duration get _duration => _player.duration ?? Duration.zero;
+  Duration get _position => _player.position;
+
+  String _fmt(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return "$m:$s";
+  }
+
+  // ── Play / Pause ──
+  Future<void> _togglePlayPause() async {
+    if (isPlaying) {
+      await _player.pause();
+    } else {
+      await _player.play();
+    }
+    setState(() {});
+  }
+
+  // ── Seek ──
+  Future<void> _seek(double fraction) async {
+    final ms = (fraction * _duration.inMilliseconds).round();
+    await _player.seek(Duration(milliseconds: ms));
+  }
+
+  // ── Skip ±10 s ──
+  Future<void> _skip(int seconds) async {
+    final next = _position + Duration(seconds: seconds);
+    await _player.seek(next.isNegative ? Duration.zero : next);
+  }
+
+  // ── Change audio language: reload the MP3 ──
+  Future<void> _changeAudioLanguage(String lang) async {
+    if (lang == audioLanguage) return;
+    final wasPlaying = isPlaying;
+    await _player.stop();
+    setState(() {
+      audioLanguage = lang;
+      _highlightedIndex = 0;
+    });
+    await _loadAudio();
+    if (wasPlaying) await _player.play();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Rebuild verse key list to match current verse count
+    final verses = displayVerses;
+    while (_verseKeys.length < verses.length) {
+      _verseKeys.add(GlobalKey());
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ashtavakra.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: Container(color: Colors.black.withOpacity(0.30)),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  // ── Top Bar ──
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Icon(Icons.arrow_back,
+                            color: Colors.white),
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              displayTitle,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 26),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              displaySubtitle,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.settings, color: Colors.white),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // ── Display Language Tabs ──
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _langButton("English"),
+                      _langButton("Hindi"),
+                      _langButton("Sanskrit"),
+                    ],
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // ── Audio Language Section ──
+                  _audioLanguageSection(),
+
+                  const SizedBox(height: 14),
+
+                  // ── Verses ──
+                  Expanded(
+                    child: _glassReader(
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        itemCount: verses.length,
+                        itemBuilder: (context, index) {
+                          final bool highlighted = index == _highlightedIndex;
+                          return Padding(
+                            key: _verseKeys[index],
+                            padding:
+                            const EdgeInsets.symmetric(vertical: 14),
+                            child: AnimatedDefaultTextStyle(
+                              duration: const Duration(milliseconds: 300),
+                              style: TextStyle(
+                                color: highlighted
+                                    ? Colors.amber.shade300
+                                    : Colors.white.withOpacity(0.75),
+                                fontSize: highlighted ? 27 : 24,
+                                height: 1.6,
+                                fontWeight: highlighted
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                              child: Text(
+                                verses[index],
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // ── Seek Slider ──
+                  StreamBuilder<Duration>(
+                    stream: _player.positionStream,
+                    builder: (context, snap) {
+                      final pos = snap.data ?? Duration.zero;
+                      final dur = _duration;
+                      final fraction = dur.inMilliseconds > 0
+                          ? pos.inMilliseconds / dur.inMilliseconds
+                          : 0.0;
+                      return Column(
+                        children: [
+                          SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              trackHeight: 3,
+                              thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 6),
+                            ),
+                            child: Slider(
+                              value: fraction.clamp(0.0, 1.0),
+                              activeColor: Colors.amber.shade300,
+                              inactiveColor: Colors.white24,
+                              onChanged: _seek,
+                            ),
+                          ),
+                          Padding(
+                            padding:
+                            const EdgeInsets.symmetric(horizontal: 4),
+                            child: Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(_fmt(pos),
+                                    style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 12)),
+                                Text(_fmt(dur),
+                                    style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 12)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // ── Playback Controls ──
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      GestureDetector(
+                        onTap: () => _skip(-10),
+                        child: _controlButton(Icons.replay_10),
+                      ),
+                      GestureDetector(
+                        onTap: _togglePlayPause,
+                        child: Container(
+                          padding: const EdgeInsets.all(22),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.amber.shade300,
+                          ),
+                          child: Icon(
+                            isPlaying ? Icons.pause : Icons.play_arrow,
+                            color: Colors.black,
+                            size: 36,
+                          ),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => _skip(10),
+                        child: _controlButton(Icons.forward_10),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Audio language selector + playing indicator ──
+  Widget _audioLanguageSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 10),
+          child: Row(
+            children: [
+              Icon(Icons.headphones,
+                  color: Colors.amber.shade300, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                "Audio Language",
+                style: TextStyle(
+                  color: Colors.amber.shade300,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _audioLangButton("English", Icons.language),
+            _audioLangButton("Hindi", Icons.translate),
+            _audioLangButton("Sanskrit", Icons.auto_stories),
+          ],
+        ),
+        if (isPlaying)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _soundWaveBar(delay: 0),
+                const SizedBox(width: 3),
+                _soundWaveBar(delay: 150),
+                const SizedBox(width: 3),
+                _soundWaveBar(delay: 300),
+                const SizedBox(width: 8),
+                Text(
+                  "Playing in $audioLanguage",
+                  style: TextStyle(
+                      color: Colors.amber.shade300, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _audioLangButton(String lang, IconData icon) {
+    final bool active = audioLanguage == lang;
+    return GestureDetector(
+      onTap: () => _changeAudioLanguage(lang),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding:
+        const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: active
+              ? Colors.amber.shade700.withOpacity(0.85)
+              : Colors.white.withOpacity(0.06),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: active ? Colors.amber.shade300 : Colors.white24,
+            width: active ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon,
+                color: active ? Colors.black : Colors.white70,
+                size: 15),
+            const SizedBox(width: 6),
+            Text(
+              lang,
+              style: TextStyle(
+                color: active ? Colors.black : Colors.white70,
+                fontWeight:
+                active ? FontWeight.bold : FontWeight.normal,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _soundWaveBar({required int delay}) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 4, end: 14),
+      duration: Duration(milliseconds: 500 + delay),
+      curve: Curves.easeInOut,
+      builder: (context, value, child) {
+        return Container(
+          width: 3,
+          height: value,
+          decoration: BoxDecoration(
+            color: Colors.amber.shade300,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        );
+      },
+      onEnd: () => setState(() {}),
+    );
+  }
+
+  Widget _langButton(String text) {
+    final bool active = displayLanguage == text;
+    return GestureDetector(
+      onTap: () => setState(() => displayLanguage = text),
+      child: Container(
+        padding:
+        const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          color: active
+              ? Colors.amber.shade300
+              : Colors.white.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+              color: active ? Colors.transparent : Colors.white24),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: active ? Colors.black : Colors.white,
+            fontWeight: active ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _controlButton(IconData icon) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white30),
+      ),
+      child: Icon(icon, color: Colors.white, size: 20),
+    );
+  }
+
+  Widget _glassReader({required Widget child}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.06),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white.withOpacity(0.15)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
